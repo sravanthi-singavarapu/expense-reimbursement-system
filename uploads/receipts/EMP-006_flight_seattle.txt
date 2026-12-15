@@ -1,0 +1,4 @@
+Northstar Receipt
+Vendor: Pacific Air
+Amount: $640.00
+Date: 2026-11-12

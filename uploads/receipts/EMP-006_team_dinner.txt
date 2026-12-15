@@ -1,0 +1,4 @@
+Northstar Receipt
+Vendor: Cedar Grill
+Amount: $310.00
+Date: 2026-12-03

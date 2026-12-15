@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.git/
+.venv/
+.env
+data/*.db*
+uploads/receipts/*
+exports/*
+tests/

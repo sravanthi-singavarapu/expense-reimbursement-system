@@ -1,0 +1,4 @@
+Northstar Receipt
+Vendor: RailExpress
+Amount: $92.00
+Date: 2026-12-06

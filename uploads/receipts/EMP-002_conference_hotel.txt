@@ -1,0 +1,4 @@
+Northstar Receipt
+Vendor: Downtown Inn
+Amount: $485.00
+Date: 2026-11-25

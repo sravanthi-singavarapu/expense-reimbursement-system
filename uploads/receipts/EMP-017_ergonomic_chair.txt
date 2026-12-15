@@ -1,0 +1,4 @@
+Northstar Receipt
+Vendor: OfficePro
+Amount: $390.00
+Date: 2026-12-01

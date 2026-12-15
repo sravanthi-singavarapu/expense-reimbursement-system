@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Northstar ExpenseFlow — Employee Expense Reimbursement</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- Login View -->
+  <section id="login-view" class="login-shell">
+    <div class="login-card">
+      <div class="brand-lockup">
+        <div class="brand-mark">$</div>
+        <div>
+          <h1>Northstar ExpenseFlow</h1>
+          <p class="muted">Transparent Expense Claims, Manager Approvals &amp; Finance Payouts</p>
+        </div>
+      </div>
+
+      <div class="auth-tabs" role="tablist">
+        <button type="button" class="auth-tab-btn active" data-auth-tab="login" id="auth-tab-login">Sign In</button>
+        <button type="button" class="auth-tab-btn" data-auth-tab="signup" id="auth-tab-signup">Sign Up</button>
+      </div>
+
+      <div id="auth-panel-login">
+        <form id="login-form" class="stack-form">
+          <label>
+            <span>Work Email</span>
+            <input type="email" id="login-email" required placeholder="name@northstar.example" />
+          </label>
+          <label>
+            <span>Password</span>
+            <input type="password" id="login-password" required placeholder="Enter password" />
+          </label>
+          <button type="submit" class="btn primary full">Sign In</button>
+        </form>
+
+        <div class="auth-switch-row">
+          <span class="muted">New employee?</span>
+          <button type="button" class="link-btn" id="go-signup-btn">Create your account</button>
+        </div>
+
+        <div class="demo-panel">
+          <div class="demo-title">Quick Demo Sign-In (25-Person Company Seed)</div>
+          <div class="demo-grid">
+            <button type="button" class="demo-btn" data-email="maya.chen@northstar.example" data-pass="Welcome123!">
+              <strong>Employee</strong>
+              <span>Maya Chen (EMP-006 · Engineering)</span>
+            </button>
+            <button type="button" class="demo-btn" data-email="david.kim@northstar.example" data-pass="Welcome123!">
+              <strong>Manager</strong>
+              <span>David Kim (EMP-002 · Engineering)</span>
+            </button>
+            <button type="button" class="demo-btn" data-email="elena.rostova@northstar.example" data-pass="Welcome123!">
+              <strong>Finance</strong>
+              <span>Elena Rostova (EMP-001 · Finance)</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div id="auth-panel-signup" class="hidden">
+        <form id="signup-form" class="stack-form">
+          <div class="auth-grid">
+            <label>
+              <span>Employee ID</span>
+              <input type="text" id="signup-emp-id" required placeholder="EMP-026" />
+            </label>
+            <label>
+              <span>Department</span>
+              <input type="text" id="signup-dept" list="department-suggestions" required placeholder="Engineering" />
+              <datalist id="department-suggestions">
+                <option value="Engineering"></option>
+                <option value="Sales"></option>
+                <option value="Operations"></option>
+                <option value="Marketing"></option>
+                <option value="HR"></option>
+                <option value="Finance"></option>
+              </datalist>
+            </label>
+          </div>
+          <label>
+            <span>Full Name</span>
+            <input type="text" id="signup-name" required placeholder="Alex Morgan" />
+          </label>
+          <label>
+            <span>Work Email</span>
+            <input type="email" id="signup-email" required placeholder="alex.morgan@northstar.example" />
+          </label>
+          <div class="auth-grid">
+            <label>
+              <span>Password</span>
+              <input type="password" id="signup-password" required minlength="4" placeholder="Min. 4 characters" />
+            </label>
+            <label>
+              <span>Confirm Password</span>
+              <input type="password" id="signup-confirm" required minlength="4" placeholder="Re-enter password" />
+            </label>
+          </div>
+          <p class="auth-hint">Self-registered accounts start with the <strong>employee</strong> role to submit and track claims.</p>
+          <button type="submit" class="btn primary full">Create Account &amp; Sign In</button>
+        </form>
+
+        <div class="auth-switch-row">
+          <span class="muted">Already have an account?</span>
+          <button type="button" class="link-btn" id="go-login-btn">Sign in instead</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Workspace View -->
+  <div id="app-view" class="app-shell hidden">
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="brand-mark small">$</div>
+        <div>
+          <div class="app-title">Northstar ExpenseFlow</div>
+          <div class="app-sub">Employee Expense Reimbursement System</div>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <div id="user-badge" class="user-badge"></div>
+        <button id="logout-btn" class="btn secondary">Sign Out</button>
+      </div>
+    </header>
+
+    <nav id="nav-tabs" class="nav-tabs">
+      <button class="tab-btn active" data-tab="my-claims">My Claims</button>
+      <button class="tab-btn hidden" data-tab="approval-queue" id="tab-approval">Approval Queue</button>
+      <button class="tab-btn hidden" data-tab="payment-queue" id="tab-payment">Finance Payouts</button>
+      <button class="tab-btn" data-tab="reports">Reports &amp; CSV</button>
+      <button class="tab-btn hidden" data-tab="team" id="tab-team">Team &amp; Limits</button>
+    </nav>
+
+    <main class="main-content">
+      <!-- My Claims Tab -->
+      <section id="panel-my-claims" class="tab-panel">
+        <div class="two-col">
+          <div class="card">
+            <div class="card-header">
+              <h2 id="claim-form-title">Submit Expense Claim</h2>
+              <button type="button" id="reset-claim-btn" class="btn ghost hidden">Cancel Edit</button>
+            </div>
+            <form id="claim-form" class="grid-form">
+              <input type="hidden" id="claim-edit-id" value="" />
+              <label>
+                <span>Expense Date</span>
+                <input type="date" id="claim-date" required />
+              </label>
+              <label>
+                <span>Category</span>
+                <select id="claim-category" required></select>
+              </label>
+              <label>
+                <span>Amount ($)</span>
+                <input type="number" id="claim-amount" step="0.01" min="0.01" required placeholder="0.00" />
+              </label>
+              <label>
+                <span>Payment Method</span>
+                <select id="claim-method" required></select>
+              </label>
+              <label class="span-2">
+                <span>Description</span>
+                <input type="text" id="claim-description" required placeholder="e.g., Client lunch with Acme Corp" />
+              </label>
+              <label class="span-2">
+                <span>Receipt File Path or Attachment Reference</span>
+                <div class="receipt-row">
+                  <input type="text" id="claim-receipt" placeholder="uploads/receipts/... or RCPT-2026-001" />
+                  <label class="btn secondary file-btn">
+                    Upload Receipt
+                    <input type="file" id="receipt-file-input" accept=".pdf,.png,.jpg,.jpeg,.webp,.txt,.csv" hidden />
+                  </label>
+                </div>
+              </label>
+              <div id="limit-warning-box" class="alert warn span-2 hidden"></div>
+              <div class="form-actions span-2">
+                <button type="button" id="save-draft-btn" class="btn secondary">Save as Draft</button>
+                <button type="submit" id="submit-claim-btn" class="btn primary">Submit for Approval</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2>My Monthly Category Limits</h2>
+              <button type="button" id="my-printable-btn" class="btn secondary">Printable Summary</button>
+            </div>
+            <div id="my-limits-summary" class="limits-list"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>My Expense Claims</h2>
+            <span class="muted">Drafts can be edited or submitted; rejected claims remain in permanent history.</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Claim #</th>
+                  <th>Date</th>
+                  <th>Category</th>
+                  <th>Description</th>
+                  <th class="num">Amount</th>
+                  <th>Receipt</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="my-claims-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Manager Approval Queue Tab -->
+      <section id="panel-approval-queue" class="tab-panel hidden">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>Manager Approval Queue</h2>
+              <p class="muted">Only Submitted claims appear here (Draft claims are excluded). Self-approval is blocked.</p>
+            </div>
+            <button type="button" id="refresh-approval-btn" class="btn secondary">Refresh</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Claim #</th>
+                  <th>Employee</th>
+                  <th>Dept</th>
+                  <th>Date</th>
+                  <th>Category</th>
+                  <th>Description</th>
+                  <th class="num">Amount</th>
+                  <th>Receipt</th>
+                  <th>Decision &amp; Mandatory Note</th>
+                </tr>
+              </thead>
+              <tbody id="approval-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Finance Payout Queue Tab -->
+      <section id="panel-payment-queue" class="tab-panel hidden">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>Finance Reimbursement Queue</h2>
+              <p class="muted">Only Manager-Approved claims appear here for recording payment date and reference.</p>
+            </div>
+            <button type="button" id="refresh-payment-btn" class="btn secondary">Refresh</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Claim #</th>
+                  <th>Employee</th>
+                  <th>Dept</th>
+                  <th>Date</th>
+                  <th>Category</th>
+                  <th class="num">Amount</th>
+                  <th>Approved By</th>
+                  <th>Record Reimbursement</th>
+                </tr>
+              </thead>
+              <tbody id="payment-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Reports & CSV Tab -->
+      <section id="panel-reports" class="tab-panel hidden">
+        <div class="card">
+          <div class="card-header">
+            <h2>Expense Reports &amp; CSV Reconciliation</h2>
+            <div class="btn-group">
+              <button type="button" id="open-printable-btn" class="btn secondary">Printable Employee Summary</button>
+              <button type="button" id="export-csv-btn" class="btn primary">Export Filtered CSV</button>
+            </div>
+          </div>
+
+          <form id="report-filter-form" class="filter-bar">
+            <label id="filter-emp-wrap">
+              <span>Employee</span>
+              <select id="filter-employee"><option value="">All Employees</option></select>
+            </label>
+            <label id="filter-dept-wrap">
+              <span>Department</span>
+              <select id="filter-department"><option value="">All Departments</option></select>
+            </label>
+            <label>
+              <span>Category</span>
+              <select id="filter-category"><option value="">All Categories</option></select>
+            </label>
+            <label>
+              <span>Status</span>
+              <select id="filter-status"><option value="">All Statuses</option></select>
+            </label>
+            <label>
+              <span>From Date</span>
+              <input type="date" id="filter-start" />
+            </label>
+            <label>
+              <span>To Date</span>
+              <input type="date" id="filter-end" />
+            </label>
+            <div class="filter-actions">
+              <button type="submit" class="btn primary">Apply Filters</button>
+              <button type="button" id="clear-filters-btn" class="btn ghost">Reset</button>
+            </div>
+          </form>
+
+          <div id="report-summary-cards" class="summary-cards"></div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Claim #</th>
+                  <th>Employee</th>
+                  <th>Dept</th>
+                  <th>Date</th>
+                  <th>Category</th>
+                  <th>Description</th>
+                  <th class="num">Amount</th>
+                  <th>Status</th>
+                  <th>Payment Ref</th>
+                  <th>Audit</th>
+                </tr>
+              </thead>
+              <tbody id="reports-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Team & Category Limits Tab -->
+      <section id="panel-team" class="tab-panel hidden">
+        <div class="two-col">
+          <div class="card">
+            <div class="card-header">
+              <h2>Add Employee Profile</h2>
+            </div>
+            <form id="employee-form" class="grid-form">
+              <label>
+                <span>Employee ID</span>
+                <input type="text" id="emp-code" required placeholder="EMP-026" />
+              </label>
+              <label>
+                <span>Full Name</span>
+                <input type="text" id="emp-name" required placeholder="Alex Morgan" />
+              </label>
+              <label>
+                <span>Department</span>
+                <input type="text" id="emp-dept" required placeholder="Engineering" />
+              </label>
+              <label>
+                <span>Email</span>
+                <input type="email" id="emp-email" required placeholder="alex.morgan@northstar.example" />
+              </label>
+              <label>
+                <span>Role</span>
+                <select id="emp-role">
+                  <option value="employee">employee</option>
+                  <option value="manager">manager</option>
+                  <option value="finance">finance</option>
+                </select>
+              </label>
+              <label>
+                <span>Initial Password</span>
+                <input type="password" id="emp-password" value="Welcome123!" required minlength="4" />
+              </label>
+              <div class="form-actions span-2">
+                <button type="submit" class="btn primary">Create Employee Profile</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2>Monthly Spending Limits by Category</h2>
+            </div>
+            <div id="limits-admin-list" class="limits-list"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>Employee Directory</h2>
+            <span id="employee-count-badge" class="badge"></span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Employee ID</th>
+                  <th>Name</th>
+                  <th>Department</th>
+                  <th>Email</th>
+                  <th>Role</th>
+                </tr>
+              </thead>
+              <tbody id="employees-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Claim Detail & Audit History Modal -->
+  <div id="detail-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="modal-title">Claim Details</h3>
+        <button type="button" id="close-modal-btn" class="btn ghost">Close</button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

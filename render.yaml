@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: northstar-expenseflow
+    runtime: docker
+    plan: starter
+    healthCheckPath: /api/health
+    envVars:
+      - key: EXPENSE_STORAGE_DIR
+        value: /var/data
+    disk:
+      name: expenseflow-data
+      mountPath: /var/data
+      sizeGB: 1

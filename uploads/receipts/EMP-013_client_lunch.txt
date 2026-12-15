@@ -1,0 +1,4 @@
+Northstar Receipt
+Vendor: Harbor Bistro
+Amount: $128.50
+Date: 2026-11-18

@@ -1,0 +1,4 @@
+Northstar Receipt
+Vendor: Metro Deli
+Amount: $145.00
+Date: 2026-12-05
